@@ -1,0 +1,44 @@
+CREATE TABLE sellers (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE REFERENCES users(id),
+    shop_name VARCHAR(100) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING','APPROVED','REJECTED','SUSPENDED'))
+);
+CREATE TABLE categories (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(80) NOT NULL UNIQUE
+);
+CREATE TABLE products (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    seller_id BIGINT NOT NULL REFERENCES sellers(id),
+    category_id BIGINT NOT NULL REFERENCES categories(id),
+    name VARCHAR(120) NOT NULL,
+    brand VARCHAR(80) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING_APPROVAL'
+        CHECK (status IN ('DRAFT','PENDING_APPROVAL','ACTIVE','REJECTED','INACTIVE','ARCHIVED'))
+);
+CREATE TABLE product_variants (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id),
+    sku VARCHAR(50) NOT NULL UNIQUE,
+    label VARCHAR(80) NOT NULL,
+    price_paise BIGINT NOT NULL CHECK (price_paise > 0)
+);
+CREATE TABLE product_images (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id),
+    url VARCHAR(500) NOT NULL
+);
+CREATE TABLE inventory (
+    variant_id BIGINT PRIMARY KEY REFERENCES product_variants(id),
+    available INTEGER NOT NULL DEFAULT 0 CHECK (available >= 0),
+    reserved INTEGER NOT NULL DEFAULT 0 CHECK (reserved >= 0)
+);
+CREATE TABLE inventory_movements (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    variant_id BIGINT NOT NULL REFERENCES inventory(variant_id),
+    delta INTEGER NOT NULL CHECK (delta <> 0),
+    actor_id BIGINT NOT NULL REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
