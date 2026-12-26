@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FlashCart test checkout</title>
+<style>body{max-width:640px;margin:8vh auto;font:18px system-ui}textarea{width:100%;height:150px}button{padding:12px;margin:16px 0}</style>
+<h1>FlashCart · Test mode</h1>
+<p>Paste only the payment creation JSON. Never paste a JWT or secret key.</p>
+<textarea id="source"></textarea>
+<button id="pay">Open test checkout</button>
+<p>Copy this result into verify.json in the project root.</p>
+<textarea readonly id="result"></textarea>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.querySelector('#pay').onclick = () => {
+  const p = JSON.parse(document.querySelector('#source').value);
+  if (!p.keyId.startsWith('rzp_test_')) throw Error('Test mode only');
+  new Razorpay({
+    key:p.keyId, order_id:p.gatewayOrderId, amount:p.amountPaise,
+    currency:p.currency, name:'FlashCart demo',
+    handler: r => {
+      document.querySelector('#result').value = JSON.stringify({
+        orderId:p.orderId, razorpayOrderId:r.razorpay_order_id,
+        razorpayPaymentId:r.razorpay_payment_id, razorpaySignature:r.razorpay_signature
+      },null,2);
+    }
+  }).open();
+};
+</script>
